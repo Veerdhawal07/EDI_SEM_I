@@ -1,0 +1,11 @@
+ffmpeg==1.4
+ffmpeg_python==0.2.0
+numpy==1.23.3
+pytubefix==6.13.0
+requests==2.32.3
+streamlit
+streamlit_lottie==0.0.3
+torch==2.4.0
+transformers==4.44.0
+openai-whisper
+altair<5

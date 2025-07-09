@@ -85,15 +85,15 @@ def inference(link, loaded_model, task):
     if task == "Transcribe":
         options = dict(task="transcribe", best_of=5)
         results = loaded_model.transcribe(path, **options)
-        vtt = getSubs(results["segments"], "vtt", 80)
-        srt = getSubs(results["segments"], "srt", 80)
+        vtt = getSubs(results["segments"], "vtt", 45)
+        srt = getSubs(results["segments"], "srt", 45)
         lang = results["language"]
         return results["text"], vtt, srt, lang
     elif task == "Translate":
         options = dict(task="translate", best_of=5)
         results = loaded_model.transcribe(path, **options)
-        vtt = getSubs(results["segments"], "vtt", 80)
-        srt = getSubs(results["segments"], "srt", 80)
+        vtt = getSubs(results["segments"], "vtt", 45)
+        srt = getSubs(results["segments"], "srt", 45)
         lang = results["language"]
         return results["text"], vtt, srt, lang
     else:
@@ -139,11 +139,35 @@ def main():
     task = st.selectbox("Select Task", ["Transcribe", "Translate"], index=0)
     if task == "Transcribe":
         if st.button("Transcribe"):
-            with st.spinner("Transcribing the video..."):
-                results = inference(link, loaded_model, task)
-            video = download_video(link)
-            lang = results[3]
-            detected_language = get_language_code(lang)
+            # 创建进度容器
+            progress_container = st.container()
+            status_container = st.container()
+            
+            with progress_container:
+                progress_bar = st.progress(0)
+                status_text = st.empty()
+            
+            with status_container:
+                # 步骤1: 下载音频
+                status_text.text("📥 正在下载音频文件...")
+                progress_bar.progress(10)
+                
+                with st.spinner("正在下载音频文件..."):
+                    results = inference(link, loaded_model, task)
+                
+                # 步骤2: 下载视频
+                status_text.text("📹 正在下载视频文件...")
+                progress_bar.progress(30)
+                
+                with st.spinner("正在下载视频文件..."):
+                    video = download_video(link)
+                
+                # 步骤3: 处理字幕
+                status_text.text("📝 正在生成字幕文件...")
+                progress_bar.progress(60)
+                
+                lang = results[3]
+                detected_language = get_language_code(lang)
                 
             col3, col4 = st.columns(2)
             with col3:
@@ -173,8 +197,17 @@ def main():
                 datasrt = f.read()
   
             with col4:
-                with st.spinner("Generating Subtitled Video"):
+                # 步骤4: 生成带字幕的视频
+                status_text.text("🎬 正在生成带字幕的视频...")
+                progress_bar.progress(80)
+                
+                with st.spinner("正在生成带字幕的视频..."):
                     video_with_subs = generate_subtitled_video(video, f"{save_dir}/audio.mp3", "transcript.srt")
+                
+                # 步骤5: 完成
+                status_text.text("✅ 处理完成！")
+                progress_bar.progress(100)
+                
                 st.video(video_with_subs)
                 st.balloons()
 
@@ -195,11 +228,35 @@ def main():
             
     elif task == "Translate":
         if st.button("Translate to English"):
-            with st.spinner("Translating to English..."):
-                results = inference(link, loaded_model, task)
-            video = download_video(link)
-            lang = results[3]
-            detected_language = get_language_code(lang)
+            # 创建进度容器
+            progress_container = st.container()
+            status_container = st.container()
+            
+            with progress_container:
+                progress_bar = st.progress(0)
+                status_text = st.empty()
+            
+            with status_container:
+                # 步骤1: 下载音频并翻译
+                status_text.text("🌐 正在下载音频并翻译为英文...")
+                progress_bar.progress(10)
+                
+                with st.spinner("正在下载音频并翻译为英文..."):
+                    results = inference(link, loaded_model, task)
+                
+                # 步骤2: 下载视频
+                status_text.text("📹 正在下载视频文件...")
+                progress_bar.progress(30)
+                
+                with st.spinner("正在下载视频文件..."):
+                    video = download_video(link)
+                
+                # 步骤3: 处理字幕
+                status_text.text("📝 正在生成字幕文件...")
+                progress_bar.progress(60)
+                
+                lang = results[3]
+                detected_language = get_language_code(lang)
                 
             col3, col4 = st.columns(2)
             with col3:
@@ -229,8 +286,17 @@ def main():
                 datasrt = f.read()
                        
             with col4:
-                with st.spinner("Generating Subtitled Video"):
+                # 步骤4: 生成带字幕的视频
+                status_text.text("🎬 正在生成带字幕的视频...")
+                progress_bar.progress(80)
+                
+                with st.spinner("正在生成带字幕的视频..."):
                     video_with_subs = generate_subtitled_video(video, f"{save_dir}/audio.mp3", "transcript.srt")
+                
+                # 步骤5: 完成
+                status_text.text("✅ 处理完成！")
+                progress_bar.progress(100)
+                
                 st.video(video_with_subs)
                 st.balloons()
             

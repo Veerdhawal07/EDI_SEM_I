@@ -92,5 +92,22 @@ def processText(text: str, maxLineWidth=None):
     if (maxLineWidth is None or maxLineWidth < 0):
         return text
 
-    lines = textwrap.wrap(text, width=maxLineWidth, tabsize=4)
+    # 如果文本长度小于等于maxLineWidth，直接返回
+    if len(text) <= maxLineWidth:
+        return text
+    
+    # 强制按字符数换行，不保留单词完整性
+    lines = []
+    current_line = ""
+    
+    for char in text:
+        current_line += char
+        if len(current_line) >= maxLineWidth:
+            lines.append(current_line)
+            current_line = ""
+    
+    # 添加剩余字符
+    if current_line:
+        lines.append(current_line)
+    
     return '\n'.join(lines)
